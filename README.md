@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero-light.svg" width="100%" alt="AI Gateway, part of the Forward-Deployed AI Lab: Azure API Management as the AI gateway. Apps, agents and copilots call one gateway that applies managed identity auth, token rate limits, semantic caching, content safety, load balancing with circuit breaking and token metrics, then routes to Azure OpenAI and AI Foundry backends.">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="AI Gateway, part of the Forward-Deployed AI Lab: Azure AI Gateway as the single governed entry point for models and agent tools. Apps, agents and copilots call stable model aliases and federated MCP tools; the gateway applies shared access and consumption controls, tracks estimated model spend, keeps app credentials separate from backend credentials and emits telemetry, then routes to Microsoft Foundry models, compatible custom providers and MCP servers over a private network.">
 </picture>
 
 <h1 align="center">AI Gateway</h1>
@@ -21,9 +21,9 @@
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
-**Azure API Management as the AI gateway: one governed front door for every model, with token limits, caching, load balancing and content safety.**
+**Azure AI Gateway as the one governed entry point for models and MCP tools: stable model aliases, shared access and consumption controls, and spend you can see.**
 
-*Where it's heading:* the standard APIM AI gateway pattern, packaged so any team can use models while identity, quotas, spend and safety stay governed.
+*Where it's heading:* Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place.
 
 > **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
 
