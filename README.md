@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero-light.svg" width="100%" alt="AI Gateway, part of the Forward-Deployed AI Lab: a controlled enterprise entry point for model APIs through Azure API Management. Proposal, no code yet. Each call validates an Entra ID token, authorises the application and model, enforces size, quota and content safety, then reaches an approved backend through managed identity.">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="AI Gateway, part of the Forward-Deployed AI Lab: a controlled enterprise entry point for model APIs through Azure API Management. Each call validates an Entra ID token, authorises the application and model, enforces size, quota and content safety, then reaches an approved backend through managed identity.">
 </picture>
 
 <h1 align="center">AI Gateway</h1>
@@ -21,7 +21,9 @@
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
-**A controlled enterprise entry point for model APIs through Azure API Management, Entra ID and managed identity.**
+**One controlled front door to every model: identity, quotas and safety by default.**
+
+*Where it's heading:* a gateway pattern any enterprise can adopt, so teams use models freely while keys, spend and safety stay governed.
 
 > **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
 
@@ -121,4 +123,4 @@ Nine small, honest projects that show how AI gets deployed inside an enterprise:
 
 ---
 
-<p align="center"><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
+<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" width="64" height="64" alt="Marmi's avatar"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
