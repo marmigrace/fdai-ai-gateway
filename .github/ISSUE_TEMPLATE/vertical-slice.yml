@@ -1,0 +1,22 @@
+name: Gateway policy slice
+description: Propose one testable APIM policy increment
+title: "[Gateway]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: outcome
+    attributes: {label: Outcome and acceptance criteria}
+    validations: {required: true}
+  - type: textarea
+    id: policy
+    attributes: {label: Identity, authorization, quota, safety, routing and error behavior}
+  - type: textarea
+    id: tests
+    attributes: {label: Mock backend tests and expected telemetry}
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope checks
+      options:
+        - {label: No backend key exposure or prompt logging, required: true}
+        - {label: Failover only on transient failures, required: true}
