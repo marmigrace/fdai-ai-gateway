@@ -64,6 +64,22 @@ Azure API Management · Entra ID · managed identity · Bicep · Python mock mod
 
 Review the architecture, ADRs, contracts, threat model and milestones before implementing.
 
+## Under the hood
+
+Five design decisions are already written down as proposed ADRs:
+
+| Decision | What was chosen |
+|---|---|
+| [Gateway technology](docs/adr/0001-language-framework.md) | Azure API Management and Bicep implement deployed policy |
+| [State and cache](docs/adr/0002-persistence.md) | Gateway policies are stateless except optional external Redis-compatible semantic cache |
+| [Deployment](docs/adr/0003-deployment.md) | APIM/Bicep for Azure, XML policies under version control, mock service with Docker Compose locally |
+| [Observability](docs/adr/0004-observability.md) | OpenTelemetry/Application Insights record application identity, trace, token counts, latency and outcome |
+| [API and policy contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 for Responses/Embeddings/Models/health |
+
+**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+
+**Engineering on show:** API Management policy design, Entra ID and managed identity, quota and content-safety controls, safe failover rules.
+
 ## Roadmap
 
 | | Milestone |
