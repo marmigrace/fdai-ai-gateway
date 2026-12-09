@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero-light.svg" width="100%" alt="AI Gateway, part of the Forward-Deployed AI Lab: a controlled enterprise entry point for model APIs through Azure API Management. Each call validates an Entra ID token, authorises the application and model, enforces size, quota and content safety, then reaches an approved backend through managed identity.">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="AI Gateway, part of the Forward-Deployed AI Lab: Azure API Management as the AI gateway. Apps, agents and copilots call one gateway that applies managed identity auth, token rate limits, semantic caching, content safety, load balancing with circuit breaking and token metrics, then routes to Azure OpenAI and AI Foundry backends.">
 </picture>
 
 <h1 align="center">AI Gateway</h1>
@@ -21,9 +21,9 @@
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
-**One controlled front door to every model: identity, quotas and safety by default.**
+**Azure API Management as the AI gateway: one governed front door for every model, with token limits, caching, load balancing and content safety.**
 
-*Where it's heading:* a gateway pattern any enterprise can adopt, so teams use models freely while keys, spend and safety stay governed.
+*Where it's heading:* the standard APIM AI gateway pattern, packaged so any team can use models while identity, quotas, spend and safety stay governed.
 
 > **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
 
