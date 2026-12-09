@@ -1,0 +1,2 @@
+# Gateway threat model
+Trace client identity to APIM managed identity and backend, including logs/cache. Check key exposure, tenant/cache isolation, quota abuse, safety refusals, failover and prompt redaction.
