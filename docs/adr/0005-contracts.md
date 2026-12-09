@@ -1,0 +1,2 @@
+# ADR 0005: API and policy contracts
+Status: Proposed. OpenAPI 3.1 for Responses/Embeddings/Models/health. Standardize errors and quota responses. Capability authorization precedes backend selection; failover is transient-only.

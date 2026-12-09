@@ -1,0 +1,2 @@
+# ADR 0004: Observability
+Status: Proposed. OpenTelemetry/Application Insights record application identity, trace, token counts, latency and outcome; redact request content and credentials. Prompt/completion logging disabled.

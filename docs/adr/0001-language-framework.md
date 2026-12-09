@@ -1,0 +1,2 @@
+# ADR 0001: Gateway technology
+Status: Proposed. Azure API Management and Bicep implement deployed policy; Python 3.12 mock backend supports local integration tests. Keep the mock out of production routing.

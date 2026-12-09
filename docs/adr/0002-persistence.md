@@ -1,0 +1,2 @@
+# ADR 0002: State and cache
+Status: Proposed. Gateway policies are stateless except optional external Redis-compatible semantic cache. Cache is disabled until data classification, tenant isolation, and invalidation are reviewed. Do not persist prompts.

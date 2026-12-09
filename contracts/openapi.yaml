@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info: {title: fdai-ai-gateway API, version: 0.1.0, description: Proposed OpenAI-compatible surface}
+paths:
+  /v1/responses:
+    post: {summary: Create model response, responses: {'200': {description: Response}, '401': {description: Unauthorized}, '403': {description: Forbidden}, '429': {description: Quota exceeded}}}
+  /v1/embeddings:
+    post: {summary: Create embeddings, responses: {'200': {description: Embeddings}, '401': {description: Unauthorized}, '429': {description: Quota exceeded}}}
+  /v1/models:
+    get: {summary: List authorized models, responses: {'200': {description: Models}}}
+  /health:
+    get: {summary: Liveness, responses: {'200': {description: Healthy}}}

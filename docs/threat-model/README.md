@@ -1,0 +1,2 @@
+# Threat model status
+Review required before deployment. Assess client/backend identity, credential exposure, model authorization, quota abuse, prompt injection/safety response, cache isolation, telemetry leakage, and failover behavior. No production keys in source.

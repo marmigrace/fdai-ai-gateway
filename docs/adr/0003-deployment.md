@@ -1,0 +1,2 @@
+# ADR 0003: Deployment
+Status: Proposed. APIM/Bicep for Azure, XML policies under version control, mock service with Docker Compose locally. APIM-to-model authentication uses managed identity; secrets in Key Vault.
