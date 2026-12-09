@@ -12,26 +12,33 @@
   <img src="https://img.shields.io/badge/project-AI%20Gateway-5B6773?style=flat-square" alt="Project: AI Gateway">
 </p>
 
-<p align="center">
-  <a href="#why-this-exists">Why</a> ·
-  <a href="#how-it-will-work">How it works</a> ·
-  <a href="#guardrails">Guardrails</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#repository-map">Map</a> ·
-  <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
-</p>
+**Azure AI Gateway as the one governed entry point for models and MCP tools, with stable model aliases, shared access and consumption controls and spend you can see.**
 
-**Azure AI Gateway as the one governed entry point for models and MCP tools: stable model aliases, shared access and consumption controls, and spend you can see.**
+It's heading towards Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place.
 
-*Where it's heading:* Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place.
+**Status:** Active. The architecture and contracts are a proposal and nothing is implemented yet.
 
-> **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
+The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`. Everything below is a plan.
+
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [How it will work](#how-it-will-work)
+- [Guardrails](#guardrails)
+- [Planned stack](#planned-stack)
+- [Roadmap](#roadmap)
+- [Getting started](#getting-started)
+- [Repository map](#repository-map)
+- [Under the hood](#under-the-hood)
+- [Contributing](#contributing)
+- [Licence](#licence)
+- [Part of the Forward-Deployed AI Lab](#part-of-the-forward-deployed-ai-lab)
 
 ## Why this exists
 
-When every team calls models directly, keys end up in config files, nobody can say who spent what, and safety controls depend on each app remembering to add them.
+When every team calls models directly, keys end up in config files and nobody can say who spent what. Safety controls then depend on each app remembering to add them.
 
-The gateway puts one policy sequence in front of every call: identity first, then authorisation by application and model class, size and quota limits, content safety, and only then an approved backend reached by managed identity. Clients never hold a backend key.
+The gateway will put one policy sequence in front of every call. It starts with identity, then authorisation by application and model class, then size and quota limits and content safety. Only then does the call reach an approved backend, by managed identity. Clients will never hold a backend key.
 
 ## How it will work
 
@@ -50,21 +57,48 @@ flowchart LR
     class F ok
 ```
 
-**First slice:** Responses and Embeddings behind APIM with the Entra auth contract, application and model authorisation, standardised errors and usage telemetry, with every policy tested against the mock backend.
+The first slice will put Responses and Embeddings behind APIM with the Entra auth contract, application and model authorisation, standardised errors and usage telemetry. Every policy will be tested against the mock backend.
 
 ## Guardrails
 
 - Prompt and completion logging is off by default.
 - Semantic caching is disabled until cache isolation and data handling are reviewed.
-- Never fail over after a safety refusal, authentication failure or invalid request; retries are transient-only.
-- Quotas are configurable; sample values are not production advice.
-- The local demo uses a Python mock model service, not a deployed model.
+- Never fail over after a safety refusal, authentication failure or invalid request. Retries are transient-only.
+- Quotas are configurable and sample values are not production advice.
+- The local demo uses a Python mock model service. It doesn't use a deployed model.
 
 ## Planned stack
 
-Azure API Management · Entra ID · managed identity · Bicep · Python mock model service · OpenAI-compatible Responses, Embeddings, Models and Health APIs
+Azure API Management, Entra ID, managed identity, Bicep, a Python mock model service and OpenAI-compatible Responses, Embeddings, Models and Health APIs.
 
-Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+## Roadmap
+
+| | Milestone |
+|---|---|
+| **M1** | Review policy, identity, contracts, quota config, threat model and ADRs |
+| **M2** | Build Bicep/APIM policy skeleton, local mock model, Compose/devcontainer, and CI/security gates |
+| **M3** | First slice: Responses/Embeddings, Entra auth contract, application/model authorization, standardized errors, usage telemetry; test all policies against mock backend |
+| **M4** | Add token quotas, transient-only failover, Bicep deployment and operational runbooks. Consider semantic caching only after explicit isolation review |
+
+The full breakdown is in the [milestones](docs/roadmap/milestones.md).
+
+## Getting started
+
+There is no code to run yet, so start by reading. Review the architecture, ADRs, contracts, threat model and milestones before implementing. The roadmap and the repository map link them.
+
+Once the reviewed mock backend and APIM policy harness land, follow [local development](docs/runbooks/local-development.md): run `make up`, exercise the policy integration tests and stop with `make down`.
+
+## Repository map
+
+| Read | Why |
+|---|---|
+| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
+| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| Contracts | [`openapi.yaml`](contracts/openapi.yaml) |
+| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
+| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
+| Runbooks | [local development](docs/runbooks/local-development.md) |
+| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
 
 ## Under the hood
 
@@ -78,36 +112,21 @@ Five design decisions are already written down as proposed ADRs:
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry/Application Insights record application identity, trace, token counts, latency and outcome |
 | [API and policy contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 for Responses/Embeddings/Models/health |
 
-**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
 
-**Engineering on show:** API Management policy design, Entra ID and managed identity, quota and content-safety controls, safe failover rules.
+The planned work covers API Management policy design, Entra ID and managed identity, quota and content-safety controls and safe failover rules.
 
-## Roadmap
+## Contributing
 
-| | Milestone |
-|---|---|
-| **M1** | Review policy, identity, contracts, quota config, threat model and ADRs |
-| **M2** | Build Bicep/APIM policy skeleton, local mock model, Compose/devcontainer, and CI/security gates |
-| **M3** | First slice: Responses/Embeddings, Entra auth contract, application/model authorization, standardized errors, usage telemetry; test all policies against mock backend |
-| **M4** | Add token quotas, transient-only failover, Bicep deployment and operational runbooks. Consider semantic caching only after explicit isolation review |
+Changes start with an issue. Open a pull request that closes it, and run `make lint typecheck test` before you push. Read [AGENTS.md](AGENTS.md) for the agent instructions and [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution rules. To report a suspected vulnerability, follow [SECURITY.md](SECURITY.md).
 
-Full breakdown: [milestones](docs/roadmap/milestones.md).
+## Licence
 
-## Repository map
-
-| Read | Why |
-|---|---|
-| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
-| Contracts | [`openapi.yaml`](contracts/openapi.yaml) |
-| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
-| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
-| Runbooks | [local development](docs/runbooks/local-development.md) |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | How to propose changes and report issues |
+No licence is granted. All rights reserved.
 
 ## Part of the Forward-Deployed AI Lab
 
-Nine small, honest projects that show how AI gets deployed inside an enterprise: governed, measured and safe to run.
+Nine small, honest projects that show how AI gets deployed inside an enterprise.
 
 | | Project | What it shows |
 |---|---|---|
