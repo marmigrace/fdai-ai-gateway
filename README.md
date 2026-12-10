@@ -44,7 +44,7 @@ The gateway will put one policy sequence in front of every call. It starts with 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
-  <img alt="How it will work: Validate Entra token. Resolve caller application. Authorise model class. Size, quota, content safety. Approved backend managed identity. Standard response and usage telemetry" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+  <img alt="Flow from left to right: validate the Entra token, resolve the calling application, authorise the model class, check size, quota and content safety, call the approved backend with a managed identity, then return a standard response and usage telemetry." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
 The first slice will put Responses and Embeddings behind APIM with the Entra auth contract, application and model authorisation, standardised errors and usage telemetry. Every policy will be tested against the mock backend.
