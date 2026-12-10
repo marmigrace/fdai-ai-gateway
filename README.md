@@ -42,20 +42,10 @@ The gateway will put one policy sequence in front of every call. It starts with 
 
 ## How it will work
 
-```mermaid
-flowchart LR
-    A["Validate<br/>Entra token"]
-    B["Resolve caller<br/>application"]
-    C["Authorise model<br/>class"]
-    D["Size, quota,<br/>content safety"]
-    E["Approved backend<br/>managed identity"]
-    F(["Standard response<br/>and usage telemetry"])
-    A --> B --> C --> D --> E --> F
-    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
-    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
-    class A,B,C,D,E step
-    class F ok
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
+  <img alt="Flow from left to right: validate the Entra token, resolve the calling application, authorise the model class, check size, quota and content safety, call the approved backend with a managed identity, then return a standard response and usage telemetry." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+</picture>
 
 The first slice will put Responses and Embeddings behind APIM with the Entra auth contract, application and model authorisation, standardised errors and usage telemetry. Every policy will be tested against the mock backend.
 
