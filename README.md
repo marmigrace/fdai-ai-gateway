@@ -74,7 +74,7 @@ The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-There is no code to run yet, so start by reading. Review the architecture, ADRs, contracts, threat model and milestones before implementing. The roadmap and the repository map link them.
+There's no code to run yet, so start by reading. The repository map links the architecture, ADRs, contracts, threat model and milestones. Review them before implementing.
 
 Once the reviewed mock backend and APIM policy harness land, follow [local development](docs/runbooks/local-development.md): run `make up`, exercise the policy integration tests and stop with `make down`.
 
@@ -103,8 +103,6 @@ Five design decisions are already written down as proposed ADRs:
 | [API and policy contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 for Responses/Embeddings/Models/health |
 
 The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
-
-The planned work covers API Management policy design, Entra ID and managed identity, quota and content-safety controls and safe failover rules.
 
 ## Contributing
 
