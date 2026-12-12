@@ -14,7 +14,7 @@
 
 **Azure AI Gateway as the one governed entry point for models and MCP tools, with stable model aliases, shared access and consumption controls and spend you can see.**
 
-It's heading towards Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place.
+It's heading towards Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place. One front door and one bill, instead of keys tucked under every doormat.
 
 **Status:** Active. The architecture and contracts are a proposal and nothing is implemented yet.
 
@@ -74,7 +74,7 @@ The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-There is no code to run yet, so start by reading. Review the architecture, ADRs, contracts, threat model and milestones before implementing. The roadmap and the repository map link them.
+There's no code to run yet, so start by reading. The repository map links the architecture, ADRs, contracts, threat model and milestones. Review them before implementing.
 
 Once the reviewed mock backend and APIM policy harness land, follow [local development](docs/runbooks/local-development.md): run `make up`, exercise the policy integration tests and stop with `make down`.
 
@@ -104,8 +104,6 @@ Five design decisions are already written down as proposed ADRs:
 
 The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
 
-The planned work covers API Management policy design, Entra ID and managed identity, quota and content-safety controls and safe failover rules.
-
 ## Contributing
 
 Changes start with an issue. Open a pull request that closes it, and run `make lint typecheck test` before you push. Read [AGENTS.md](AGENTS.md) for the agent instructions and [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution rules. To report a suspected vulnerability, follow [SECURITY.md](SECURITY.md).
@@ -131,5 +129,7 @@ Nine small, honest projects that show how AI gets deployed inside an enterprise.
 |  | [FDAI Portfolio](https://github.com/marmigrace/fdai-portfolio) | The catalogue and case studies for all nine |
 
 ---
+
+<p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Code review by Yuki (left) and Obie (right). Their approval process is mostly snacks. Illustration AI-generated with Gemini.</sub></p>
 
 <p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" height="120" alt="Marmi's avatar, a marker caricature"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
