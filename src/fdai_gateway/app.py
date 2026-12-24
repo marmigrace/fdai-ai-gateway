@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,7 @@ from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 
 from .config import PolicyConfig, load_policy
-from .pipeline import Gateway, GatewayRequest
+from .pipeline import Gateway, GatewayRequest, GatewayResponse
 from .provider import MockProvider, Provider
 from .telemetry import TelemetrySink
 
@@ -38,21 +39,38 @@ def create_app(
     app = FastAPI(title="fdai-ai-gateway local harness")
     app.state.gateway = gateway
 
+    # A JSON string char can take up to 6 bytes escaped; add room for the envelope.
+    body_limit = policy.max_input_chars * 6 + 4096
+
+    async def read_limited(request: Request) -> bytes | None:
+        chunks: list[bytes] = []
+        size = 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > body_limit:
+                return None
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+    def reply(resp: GatewayResponse) -> JSONResponse:
+        return JSONResponse(resp.body, status_code=resp.status)
+
     async def run(capability: str, request: Request, authorization: str | None) -> JSONResponse:
+        bearer = _bearer(authorization)
+        if gateway.authenticate(bearer) is None:  # identity first: never read the body
+            return reply(gateway.refuse(capability, bearer, 401, "unauthenticated"))
+        raw = await read_limited(request)
+        if raw is None:
+            return reply(gateway.refuse(capability, bearer, 413, "request_too_large"))
         try:
-            payload = await request.json()
-        except ValueError:
+            payload = json.loads(raw)
+        except (ValueError, RecursionError):
             payload = None
         text = _text(payload)
         model = payload.get("model") if isinstance(payload, dict) else None
-        bearer = _bearer(authorization)
         if text is None or not isinstance(model, str):
-            if gateway.authenticate(bearer) is None:
-                resp = gateway.handle(GatewayRequest(capability, "", "", bearer))
-                return JSONResponse(resp.body, status_code=resp.status)
-            return JSONResponse({"error": {"code": "invalid_request"}}, status_code=400)
-        resp = gateway.handle(GatewayRequest(capability, model, text, bearer))
-        return JSONResponse(resp.body, status_code=resp.status)
+            return reply(gateway.refuse(capability, bearer, 400, "invalid_request"))
+        return reply(gateway.handle(GatewayRequest(capability, model, text, bearer)))
 
     @app.post("/v1/responses")
     async def responses(

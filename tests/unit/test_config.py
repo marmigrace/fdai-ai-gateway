@@ -32,3 +32,14 @@ def test_duplicate_tokens_are_rejected(raw_policy):
     raw_policy["applications"]["app-chat"]["token"] = "fake-token-full"
     with pytest.raises(ValueError, match="duplicate"):
         parse_policy(raw_policy)
+
+
+def test_error_text_never_contains_configured_values(raw_policy):
+    raw_policy["applications"]["app-full"]["token"] = {"v": "SECRET-TOKEN-VALUE"}
+    raw_policy["max_attempts"] = "SECRET-ATTEMPTS-VALUE"
+    raw_policy["models"]["chat-small"]["capability"] = "SECRET-CAP-VALUE"
+    with pytest.raises(ValueError) as err:
+        parse_policy(raw_policy)
+    text = str(err.value)
+    assert "SECRET" not in text
+    assert "applications/app-full/token: failed 'type'" in text

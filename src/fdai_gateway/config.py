@@ -47,7 +47,10 @@ def parse_policy(raw: dict[str, Any]) -> PolicyConfig:
     """Validate against the JSON Schema, then build typed config. Raises ValueError."""
     errors = sorted(Draft202012Validator(_schema()).iter_errors(raw), key=lambda e: list(e.path))
     if errors:
-        raise ValueError("; ".join(f"{'/'.join(map(str, e.path))}: {e.message}" for e in errors))
+        # Path and keyword only: e.message can quote configured values such as tokens.
+        raise ValueError(
+            "; ".join(f"{'/'.join(map(str, e.path))}: failed '{e.validator}'" for e in errors)
+        )
     tokens = [a["token"] for a in raw["applications"].values()]
     if len(set(tokens)) != len(tokens):
         raise ValueError("applications: duplicate token")

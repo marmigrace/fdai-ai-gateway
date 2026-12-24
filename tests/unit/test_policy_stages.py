@@ -190,3 +190,36 @@ def test_fallback_telemetry_records_attempts(provider: MockProvider, gateway: Ga
 def test_list_models_only_authorised(gateway: Gateway):
     assert gateway.list_models(CHAT) == ["chat-small"]
     assert gateway.list_models(None) is None
+
+
+# order: quota precedes content safety (swapping the stages must fail these)
+def test_quota_is_checked_before_content_safety(gateway: Gateway):
+    for _ in range(3):
+        assert gateway.handle(req(bearer=TINY)).status == 200
+    r = gateway.handle(req(text="mock-unsafe-marker", bearer=TINY))
+    assert (r.status, r.outcome) == (429, "quota_exceeded")
+
+
+def test_blocked_request_still_consumes_reserved_quota(gateway: Gateway):
+    gateway.handle(req(text="mock-unsafe-marker", bearer=TINY))
+    assert gateway.ledger.used("app-tiny") > 0
+
+
+def test_unexpected_provider_exception_is_502_with_telemetry(gateway: Gateway, sink, provider):
+    class Boom:
+        def call(self, backend, model, text):
+            raise RuntimeError("SECRET-EXC-TEXT")
+
+    gateway.provider = Boom()
+    r = gateway.handle(req(text="SECRET-PROMPT"))
+    assert (r.status, r.outcome) == (502, "backend_error")
+    assert "SECRET" not in repr(r.body)
+    assert [(e.status, e.attempts) for e in sink.events] == [(502, 1)]
+    assert "SECRET" not in repr(sink.events)
+
+
+def test_token_comparison_is_constant_time_style(gateway: Gateway):
+    assert gateway.authenticate("fake-token-full").app_id == "app-full"
+    assert gateway.authenticate("fake-token-ful") is None
+    assert gateway.authenticate("fake-token-fullx") is None
+    assert gateway.authenticate("fake-tökən") is None

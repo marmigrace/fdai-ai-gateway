@@ -9,6 +9,7 @@ Quota values are samples, not production advice. The mock token check is not Ent
 
 from __future__ import annotations
 
+import hmac
 import time
 import uuid
 from collections.abc import Callable
@@ -85,10 +86,37 @@ class Gateway:
     def authenticate(self, bearer: str | None) -> AppConfig | None:
         if not bearer:
             return None
-        for app in self.policy.applications.values():
-            if app.token == bearer:
-                return app
-        return None
+        supplied = bearer.encode("utf-8")
+        found: AppConfig | None = None
+        for app in self.policy.applications.values():  # no early exit across apps
+            if hmac.compare_digest(app.token.encode("utf-8"), supplied):
+                found = app
+        return found
+
+    def refuse(
+        self, capability: str, bearer: str | None, status: int, code: str
+    ) -> GatewayResponse:
+        """Refuse before the pipeline (bad or oversized body). Emits telemetry, echoes nothing."""
+        start = self._clock()
+        trace = self._trace_ids()
+        app = self.authenticate(bearer)
+        if app is None:
+            status, code = 401, "unauthenticated"
+        self.telemetry.emit(
+            TelemetryEvent(
+                trace_id=trace,
+                app_id=app.app_id if app else None,
+                capability=capability,
+                model=None,
+                outcome=code,
+                status=status,
+                backend=None,
+                attempts=0,
+                tokens=0,
+                latency_ms=(self._clock() - start) * 1000,
+            )
+        )
+        return GatewayResponse(status, code, trace, {"error": {"code": code, "trace_id": trace}})
 
     def list_models(self, bearer: str | None) -> list[str] | None:
         app = self.authenticate(bearer)
@@ -162,6 +190,8 @@ class Gateway:
             except ProviderError as err:
                 if err.transient:
                     continue
+                return deny(502, "backend_error")
+            except Exception:  # fail closed: no fallback, no exception text in the response
                 return deny(502, "backend_error")
             ctx.backend = result.backend
             return done(
