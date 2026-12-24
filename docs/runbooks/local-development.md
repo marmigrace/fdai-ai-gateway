@@ -5,11 +5,11 @@ The local harness is a Python 3.12 policy pipeline with a mock provider. It is o
 ## Run
 1. Install [uv](https://docs.astral.sh/uv/), then `uv sync`.
 2. `make lint typecheck test test-integration` (or `python3 scripts/check.py` for everything, including Markdown links).
-3. Optional local server: `uv run uvicorn --factory fdai_gateway.app:demo_app --port 8081`. It loads `tests/fixtures/sample-policy.json`; set `FDAI_POLICY_FILE` to use another file.
+3. Optional local server: `uv run uvicorn --factory fdai_gateway.app:demo_app --port 8081`. It loads `tests/fixtures/sample-policy.json`; set `FDAI_POLICY_FILE` to use another file. Use a token from that file as `FDAI_DEMO_TOKEN`.
 
 ```
 curl -s localhost:8081/v1/responses \
-  -H 'Authorization: Bearer fake-token-chat' \
+  -H "Authorization: Bearer $FDAI_DEMO_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"model": "chat-small", "input": "hello"}'
 ```
