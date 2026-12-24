@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/lab-Forward--Deployed%20AI-2B6A8F?style=flat-square" alt="Forward-Deployed AI Lab">
-  <img src="https://img.shields.io/badge/status-proposal%2C%20no%20code%20yet-B26B00?style=flat-square" alt="Status: proposal, no code yet">
+  <img src="https://img.shields.io/badge/status-local%20harness%20only-B26B00?style=flat-square" alt="Status: local harness only">
   <img src="https://img.shields.io/badge/data-synthetic%20only-A0473A?style=flat-square" alt="Data: synthetic only">
   <img src="https://img.shields.io/badge/project-AI%20Gateway-5B6773?style=flat-square" alt="Project: AI Gateway">
 </p>
@@ -16,7 +16,7 @@
 
 It's heading towards Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place. One front door and one bill, instead of keys tucked under every doormat.
 
-**Status:** Active. The architecture and contracts are a proposal and nothing is implemented yet.
+**Status:** Active. A local, offline Python policy harness with a mock provider exists. The architecture and contracts are still a proposal, and nothing is deployed to Azure.
 
 The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`. Everything below is a plan.
 
@@ -74,9 +74,16 @@ The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-There's no code to run yet, so start by reading. The repository map links the architecture, ADRs, contracts, threat model and milestones. Review them before implementing.
+The local harness needs [uv](https://docs.astral.sh/uv/) and Python 3.12. It is offline and uses a mock provider only.
 
-Once the reviewed mock backend and APIM policy harness land, follow [local development](docs/runbooks/local-development.md): run `make up`, exercise the policy integration tests and stop with `make down`.
+```
+uv sync
+make lint typecheck test test-integration
+python3 scripts/check.py
+uv run uvicorn --factory fdai_gateway.app:demo_app --port 8081
+```
+
+The harness runs the policy sequence in order: identity, application and model authorisation, size and quotas, content safety, an approved backend, transient-only fallback and telemetry. Its tests do not prove Entra token validation, APIM policy behaviour, managed identity or any Azure deployment. See [local development](docs/runbooks/local-development.md) for what is and is not covered.
 
 ## Repository map
 
@@ -87,12 +94,13 @@ Once the reviewed mock backend and APIM policy harness land, follow [local devel
 | Contracts | [`openapi.yaml`](contracts/openapi.yaml) |
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
+| Harness code | [`src/fdai_gateway/`](src/fdai_gateway/) and [`tests/`](tests/) |
 | Runbooks | [local development](docs/runbooks/local-development.md) |
 | [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
 
 ## Under the hood
 
-Five design decisions are already written down as proposed ADRs:
+Six design decisions are written down as proposed ADRs. The first five are the original proposal:
 
 | Decision | What was chosen |
 |---|---|
@@ -101,6 +109,7 @@ Five design decisions are already written down as proposed ADRs:
 | [Deployment](docs/adr/0003-deployment.md) | APIM/Bicep for Azure, XML policies under version control, mock service with Docker Compose locally |
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry/Application Insights record application identity, trace, token counts, latency and outcome |
 | [API and policy contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 for Responses/Embeddings/Models/health |
+| [Local policy harness](docs/adr/0006-local-policy-harness.md) | Portable Python harness with a mock provider, offline under pytest |
 
 The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
 
