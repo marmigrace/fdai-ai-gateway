@@ -11,4 +11,4 @@ Identity, application and model authorisation, size, token quota, content safety
 - The harness shows ordering and fallback rules. It does not replace the APIM XML policies or Bicep, which stay the deployed design.
 - Identity is a fake bearer-token table in a fixture. It is not Entra validation.
 - Quota is a per-application token counter reserved before content safety and not refunded on backend failure. Values are samples, not production advice.
-- Statuses 400, 413, 502 and 503 are produced by the harness but are not yet in `contracts/openapi.yaml`, which is read-only here. See the open question in the pull request.
+- Statuses 400, 413, 502 and 503 (plus 403 on embeddings and 401 on models) are documented in `contracts/openapi.yaml` 0.2.0, an additive change approved by the owner. A contract test checks that every status the harness returns is documented.
