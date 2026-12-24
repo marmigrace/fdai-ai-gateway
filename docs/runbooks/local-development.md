@@ -1,3 +1,26 @@
 # Local development runbook
 
-Proposal stage: no backend service exists yet. After the reviewed mock backend and APIM policy harness land, run `make up`, exercise policy integration tests, and stop with `make down`. Use placeholder credentials only; never connect real model keys. Prompt logging remains disabled.
+The local harness is a Python 3.12 policy pipeline with a mock provider. It is offline. It never calls a real model, never uses real identities and holds no secrets.
+
+## Run
+1. Install [uv](https://docs.astral.sh/uv/), then `uv sync`.
+2. `make lint typecheck test test-integration` (or `python3 scripts/check.py` for everything, including Markdown links).
+3. Optional local server: `uv run uvicorn --factory fdai_gateway.app:demo_app --port 8081`. It loads `tests/fixtures/sample-policy.json`; set `FDAI_POLICY_FILE` to use another file.
+
+```
+curl -s localhost:8081/v1/responses \
+  -H 'Authorization: Bearer fake-token-chat' \
+  -H 'content-type: application/json' \
+  -d '{"model": "chat-small", "input": "hello"}'
+```
+
+The tokens in the fixture are fake strings. Never put a real credential in a policy file.
+
+## What the tests cover
+Each policy stage has tests: identity (401), authorisation (403), size (413), quota (429), content safety (400), backend errors (502, 503), fallback on transient errors only, no fallback after a policy denial, bounded attempts and telemetry without content.
+
+## What they do not cover
+Entra token validation, APIM policy XML, Bicep, managed identity, a real content-safety service, real provider behaviour, concurrency, quota windows and resets, and any deployment. Quota numbers are samples.
+
+## Stopping
+`make up` and `make down` (Docker Compose) are unchanged and not needed by the harness. Stop uvicorn with Ctrl+C.

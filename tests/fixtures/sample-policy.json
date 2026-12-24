@@ -1,0 +1,15 @@
+{
+  "max_input_chars": 200,
+  "max_attempts": 2,
+  "blocked_terms": ["mock-unsafe-marker"],
+  "models": {
+    "chat-small": {"class": "standard", "capability": "responses", "backends": ["mock-a", "mock-b"]},
+    "chat-restricted": {"class": "restricted", "capability": "responses", "backends": ["mock-a"]},
+    "embed-small": {"class": "standard", "capability": "embeddings", "backends": ["mock-a", "mock-b"]}
+  },
+  "applications": {
+    "app-full": {"token": "fake-token-full", "capabilities": ["responses", "embeddings"], "model_classes": ["standard", "restricted"], "token_quota": 1000},
+    "app-chat": {"token": "fake-token-chat", "capabilities": ["responses"], "model_classes": ["standard"], "token_quota": 1000},
+    "app-tiny": {"token": "fake-token-tiny", "capabilities": ["responses"], "model_classes": ["standard"], "token_quota": 30}
+  }
+}
