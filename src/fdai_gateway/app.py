@@ -39,7 +39,9 @@ def create_app(
     app = FastAPI(title="fdai-ai-gateway local harness")
     app.state.gateway = gateway
 
-    # A JSON string char can take up to 6 bytes escaped; add room for the envelope.
+    # Fail-closed upper bound, not an exact size check. Escaped characters can take up to
+    # 6 bytes each, and the JSON envelope adds more. A body that is valid at exactly
+    # max_input_chars can still exceed this bound and get 413 at the stream stage.
     body_limit = policy.max_input_chars * 6 + 4096
 
     async def read_limited(request: Request) -> bytes | None:
@@ -86,9 +88,10 @@ def create_app(
 
     @app.get("/v1/models")
     def models(authorization: str | None = Header(default=None)) -> JSONResponse:
-        names = gateway.list_models(_bearer(authorization))
+        bearer = _bearer(authorization)
+        names = gateway.list_models(bearer)
         if names is None:
-            return JSONResponse({"error": {"code": "unauthenticated"}}, status_code=401)
+            return reply(gateway.refuse("models", bearer, 401, "unauthenticated"))
         return JSONResponse({"data": [{"id": n} for n in names]})
 
     @app.get("/health")

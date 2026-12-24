@@ -131,3 +131,36 @@ def test_unexpected_provider_exception_over_http(policy):
     r = c.post("/v1/responses", json={"model": "chat-small", "input": "hi"}, headers=H)
     assert r.status_code == 502 and "SECRET" not in r.text
     assert sink.events[0].status == 502
+
+
+def test_identity_is_checked_before_the_body_is_read(policy, monkeypatch):
+    from starlette.requests import Request
+
+    reads = []
+    original = Request.stream
+
+    async def spy(self):
+        reads.append(1)
+        async for chunk in original(self):
+            yield chunk
+
+    monkeypatch.setattr(Request, "stream", spy)
+    c, _, _ = client(policy)
+    r = c.post("/v1/responses", json={"model": "chat-small", "input": "hi"})
+    assert r.status_code == 401
+    assert reads == []
+    # control: an authenticated request does read the body
+    c.post("/v1/responses", json={"model": "chat-small", "input": "hi"}, headers=H)
+    assert reads == [1]
+
+
+def test_models_bad_token_is_401_with_telemetry(policy):
+    c, _, sink = client(policy)
+    assert c.get("/v1/models", headers={"Authorization": "Bearer nope"}).status_code == 401
+    (event,) = sink.events
+    assert (event.capability, event.outcome, event.status, event.app_id) == (
+        "models",
+        "unauthenticated",
+        401,
+        None,
+    )
