@@ -16,8 +16,6 @@
 
 **Status:** Active. The first slice works locally: a Python harness that runs every call through the same policy steps, from identity to telemetry, against a mock provider. It shows the order of the steps and the fallback rules. It proves nothing about Azure API Management or Entra ID, and nothing is deployed.
 
-The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
-
 *Where it's heading:* Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place. One front door and one bill, instead of keys tucked under every doormat.
 
 ## Contents
@@ -29,7 +27,6 @@ The target organisation is `forward-deployed-ai-lab` and the current owner is `m
 - [Roadmap](#roadmap)
 - [Getting started](#getting-started)
 - [Repository map](#repository-map)
-- [Under the hood](#under-the-hood)
 - [Checks](#checks)
 - [Contributing](#contributing)
 - [Security](#security)
@@ -120,25 +117,12 @@ The [local development runbook](docs/runbooks/local-development.md) covers the p
 | [`src/fdai_gateway/`](src/fdai_gateway/) and [`tests/`](tests/) | The harness and its tests |
 | [Sample policy](tests/fixtures/sample-policy.json) | The applications, models, quotas and limits the harness uses |
 | [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| [Architecture decisions](docs/adr/) | Proposed decisions on language, persistence, deployment, observability and contracts |
 | Contracts | [`openapi.yaml`](contracts/openapi.yaml). A test checks that it documents every status the harness returns |
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
 | [Local development](docs/runbooks/local-development.md) | How to run the slice, and its limits |
 | [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
-
-## Under the hood
-
-Six design decisions are written down as proposed ADRs. The first five describe the Azure design, which isn't built yet. The sixth describes the local harness:
-
-| Decision | What was chosen |
-|---|---|
-| [Gateway technology](docs/adr/0001-language-framework.md) | Azure API Management and Bicep implement deployed policy |
-| [State and cache](docs/adr/0002-persistence.md) | Gateway policies are stateless except optional external Redis-compatible semantic cache |
-| [Deployment](docs/adr/0003-deployment.md) | APIM/Bicep for Azure, XML policies under version control, mock service with Docker Compose locally |
-| [Observability](docs/adr/0004-observability.md) | OpenTelemetry/Application Insights record application identity, trace, token counts, latency and outcome |
-| [API and policy contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 for Responses/Embeddings/Models/health |
-| [Local policy harness](docs/adr/0006-local-policy-harness.md) | Portable Python harness with a mock provider, offline under pytest |
 
 ## Checks
 
