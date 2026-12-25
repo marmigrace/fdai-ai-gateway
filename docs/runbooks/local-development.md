@@ -26,4 +26,4 @@ Each policy stage has tests: identity (401), authorisation (403), size (413), qu
 Entra token validation, APIM policy XML, Bicep, managed identity, a real content-safety service, real provider behaviour, stopping a hung call (only the wait ends), quota shared across processes, quota windows and resets, and any deployment. Quota numbers are samples.
 
 ## Stopping
-`make up` and `make down` (Docker Compose) are unchanged and not needed by the harness. Stop uvicorn with Ctrl+C.
+Stop uvicorn with Ctrl+C. The harness has no containers to start or stop.
