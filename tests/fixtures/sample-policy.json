@@ -1,6 +1,7 @@
 {
   "max_input_chars": 200,
   "max_attempts": 2,
+  "backend_timeout_seconds": 2,
   "blocked_terms": ["mock-unsafe-marker"],
   "models": {
     "chat-small": {"class": "standard", "capability": "responses", "backends": ["mock-a", "mock-b"]},

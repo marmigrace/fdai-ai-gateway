@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from .config import PolicyConfig, load_policy
@@ -72,7 +73,9 @@ def create_app(
         model = payload.get("model") if isinstance(payload, dict) else None
         if text is None or not isinstance(model, str):
             return reply(gateway.refuse(capability, bearer, 400, "invalid_request"))
-        return reply(gateway.handle(GatewayRequest(capability, model, text, bearer)))
+        # In a worker thread, so a slow backend does not hold up other requests.
+        gateway_request = GatewayRequest(capability, model, text, bearer)
+        return reply(await run_in_threadpool(gateway.handle, gateway_request))
 
     @app.post("/v1/responses")
     async def responses(
