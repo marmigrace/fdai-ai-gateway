@@ -3,6 +3,7 @@ name = "fdai-ai-gateway"
 version = "0.1.0"
 description = "Local, offline policy harness for the governed AI gateway (mock provider only)"
 requires-python = ">=3.12,<3.13"
+license = "MIT"
 dependencies = [
     "fastapi",
     "uvicorn",
