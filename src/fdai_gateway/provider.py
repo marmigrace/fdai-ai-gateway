@@ -1,7 +1,9 @@
-"""Mock provider. Offline and scripted. Never used for real traffic."""
+"""Provider interface, the per-call time limit and an offline, scripted mock."""
 
 from __future__ import annotations
 
+import threading
+from concurrent.futures import Future, wait
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -30,11 +32,34 @@ class Provider(Protocol):
     def call(self, backend: str, model: str, text: str) -> ProviderResult: ...
 
 
+def call_with_timeout(
+    provider: Provider, backend: str, model: str, text: str, seconds: float
+) -> ProviderResult:
+    """Stop waiting after `seconds` and raise a transient "timeout" error.
+
+    Python cannot stop a running thread, so a hung call stays in its daemon thread until it
+    returns. Its late answer or error is dropped.
+    """
+    future: Future[ProviderResult] = Future()
+
+    def work() -> None:
+        try:
+            future.set_result(provider.call(backend, model, text))
+        except BaseException as err:  # handed to the caller by future.result()
+            future.set_exception(err)
+
+    threading.Thread(target=work, name=f"backend-{backend}", daemon=True).start()
+    if not wait([future], timeout=seconds).done:
+        raise ProviderError("timeout")
+    return future.result()
+
+
 @dataclass
 class MockProvider:
     """Replays a per-backend script: "ok", a transient kind, or "bad_request".
 
-    An exhausted script means "ok". `calls` records (backend, model) only, never content.
+    Never used for real traffic. An exhausted script means "ok". `calls` records
+    (backend, model) only, never content.
     """
 
     script: dict[str, list[str]] = field(default_factory=dict)

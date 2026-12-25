@@ -15,6 +15,7 @@ class TelemetryEvent:
     status: int
     backend: str | None
     attempts: int
+    timeouts: int
     tokens: int
     latency_ms: float
 

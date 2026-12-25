@@ -32,6 +32,7 @@ class AppConfig:
 class PolicyConfig:
     max_input_chars: int
     max_attempts: int
+    backend_timeout_seconds: float
     blocked_terms: tuple[str, ...]
     models: dict[str, ModelConfig]
     applications: dict[str, AppConfig]
@@ -71,6 +72,7 @@ def parse_policy(raw: dict[str, Any]) -> PolicyConfig:
     return PolicyConfig(
         raw["max_input_chars"],
         raw["max_attempts"],
+        raw["backend_timeout_seconds"],
         tuple(t.lower() for t in raw["blocked_terms"]),
         models,
         apps,

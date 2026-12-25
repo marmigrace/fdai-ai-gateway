@@ -10,13 +10,14 @@ Quota values are samples, not production advice. The mock token check is not Ent
 from __future__ import annotations
 
 import hmac
+import threading
 import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from .config import AppConfig, PolicyConfig
-from .provider import Provider, ProviderError
+from .provider import Provider, ProviderError, call_with_timeout
 from .telemetry import TelemetryEvent, TelemetrySink
 
 OUTPUT_TOKEN_RESERVE = 8
@@ -43,21 +44,27 @@ class _Ctx:
     app: AppConfig | None = None
     backend: str | None = None
     attempts: int = 0
+    timeouts: int = 0
     tokens: int = 0
 
 
 class QuotaLedger:
-    """Per-application token counter. Reserved up front, not refunded on backend failure."""
+    """Per-application token counter, safe to use from several threads in one process.
+
+    Reserved up front, not refunded on backend failure or timeout.
+    """
 
     def __init__(self) -> None:
         self._used: dict[str, int] = {}
+        self._lock = threading.Lock()
 
     def try_reserve(self, app: AppConfig, tokens: int) -> bool:
-        used = self._used.get(app.app_id, 0)
-        if used + tokens > app.token_quota:
-            return False
-        self._used[app.app_id] = used + tokens
-        return True
+        with self._lock:  # check and update together, or two callers can both pass the check
+            used = self._used.get(app.app_id, 0)
+            if used + tokens > app.token_quota:
+                return False
+            self._used[app.app_id] = used + tokens
+            return True
 
     def used(self, app_id: str) -> int:
         return self._used.get(app_id, 0)
@@ -112,6 +119,7 @@ class Gateway:
                 status=status,
                 backend=None,
                 attempts=0,
+                timeouts=0,
                 tokens=0,
                 latency_ms=(self._clock() - start) * 1000,
             )
@@ -144,6 +152,7 @@ class Gateway:
                     status=status,
                     backend=ctx.backend,
                     attempts=ctx.attempts,
+                    timeouts=ctx.timeouts,
                     tokens=ctx.tokens,
                     latency_ms=(self._clock() - start) * 1000,
                 )
@@ -186,8 +195,15 @@ class Gateway:
         for backend in model.backends[: self.policy.max_attempts]:
             ctx.attempts += 1
             try:
-                result = self.provider.call(backend, model.name, req.text)
+                result = call_with_timeout(
+                    self.provider,
+                    backend,
+                    model.name,
+                    req.text,
+                    self.policy.backend_timeout_seconds,
+                )
             except ProviderError as err:
+                ctx.timeouts += err.kind == "timeout"
                 if err.transient:
                     continue
                 return deny(502, "backend_error")

@@ -15,6 +15,10 @@ def test_sample_policy_loads(raw_policy):
     [
         lambda r: r.pop("models"),
         lambda r: r.update(max_attempts=0),
+        lambda r: r.pop("backend_timeout_seconds"),
+        lambda r: r.update(backend_timeout_seconds=0),
+        lambda r: r.update(backend_timeout_seconds=61),
+        lambda r: r.update(backend_timeout_seconds="2"),
         lambda r: r.update(extra=1),
         lambda r: r["models"]["chat-small"].update(backends=[]),
         lambda r: r["models"]["chat-small"].update(capability="images"),
