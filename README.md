@@ -14,23 +14,25 @@
 
 **Azure AI Gateway as the one governed entry point for models and MCP tools, with stable model aliases, shared access and consumption controls and spend you can see.**
 
-It's heading towards Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place. One front door and one bill, instead of keys tucked under every doormat.
+**Status:** Active. The first slice works locally: a Python harness that runs every call through the same policy steps, from identity to telemetry, against a mock provider. It shows the order of the steps and the fallback rules. It proves nothing about Azure API Management or Entra ID, and nothing is deployed.
 
-**Status:** Active. A local, offline Python policy harness with a mock provider exists. The architecture and contracts are still a proposal, and nothing is deployed to Azure.
+The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
 
-The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`. Everything below is a plan.
+*Where it's heading:* Azure AI Gateway set up so any team can reach Foundry models and agent tools by alias, while identity, quotas, spend and telemetry stay governed in one place. One front door and one bill, instead of keys tucked under every doormat.
 
 ## Contents
 
 - [Why this exists](#why-this-exists)
-- [How it will work](#how-it-will-work)
+- [How it works](#how-it-works)
 - [Guardrails](#guardrails)
-- [Planned stack](#planned-stack)
+- [Stack](#stack)
 - [Roadmap](#roadmap)
 - [Getting started](#getting-started)
 - [Repository map](#repository-map)
 - [Under the hood](#under-the-hood)
+- [Checks](#checks)
 - [Contributing](#contributing)
+- [Security](#security)
 - [Licence](#licence)
 - [Part of the Forward-Deployed AI Lab](#part-of-the-forward-deployed-ai-lab)
 
@@ -38,69 +40,96 @@ The target organisation is `forward-deployed-ai-lab` and the current owner is `m
 
 When every team calls models directly, keys end up in config files and nobody can say who spent what. Safety controls then depend on each app remembering to add them.
 
-The gateway will put one policy sequence in front of every call. It starts with identity, then authorisation by application and model class, then size and quota limits and content safety. Only then does the call reach an approved backend, by managed identity. Clients will never hold a backend key.
+This project puts one policy sequence in front of every call. It checks identity first, then what the application may use, then size, quota and content safety. Only then does the call reach an approved backend. In the Azure design, the gateway uses a managed identity and clients never hold a backend key.
 
-## How it will work
+## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
   <img alt="Flow from left to right: validate the Entra token, resolve the calling application, authorise the model class, check size, quota and content safety, call the approved backend with a managed identity, then return a standard response and usage telemetry." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
-The first slice will put Responses and Embeddings behind APIM with the Entra auth contract, application and model authorisation, standardised errors and usage telemetry. Every policy will be tested against the mock backend.
+The diagram shows the full design. This is what exists today:
+
+| Step | Today | Planned |
+|---|---|---|
+| Identity | Fake tokens from a sample policy file | Entra ID tokens |
+| Authorisation | By application, capability and model class | |
+| Size and quota | An input limit and a token quota for each application. The quota holds when calls arrive together | Quota windows and resets, shared across servers |
+| Content safety | A list of blocked terms | A content safety service |
+| Backend | A mock provider with a time limit on each call | Foundry models, reached with a managed identity |
+| Fallback | To the next approved backend, after a temporary error or a timeout only | |
+| Telemetry | Outcome, attempts, timeouts, tokens and latency, held in memory | OpenTelemetry and Application Insights |
+| Agent tools | | MCP tools through the same gateway |
 
 ## Guardrails
 
-- Prompt and completion logging is off by default.
-- Semantic caching is disabled until cache isolation and data handling are reviewed.
-- Never fail over after a safety refusal, authentication failure or invalid request. Retries are transient-only.
-- Quotas are configurable and sample values are not production advice.
-- The local demo uses a Python mock model service. It doesn't use a deployed model.
+- Telemetry never records prompts, completions or credentials.
+- Never fall back after a safety refusal, an authentication failure or an invalid request.
+- A blocked or failed call still uses its quota. This is a sample rule.
+- Sample quotas and limits are not production advice.
+- Semantic caching stays off until cache isolation and data handling are reviewed.
+- The harness uses a mock provider. It never calls a real model.
 
-## Planned stack
+## Stack
 
-Azure API Management, Entra ID, managed identity, Bicep, a Python mock model service and OpenAI-compatible Responses, Embeddings, Models and Health APIs.
+**In use:** Python 3.12, uv, FastAPI, Uvicorn, JSON Schema, pytest, Ruff and mypy.
+
+**Planned:** Azure API Management, Entra ID, managed identity, Bicep, Key Vault, OpenTelemetry and Application Insights.
 
 ## Roadmap
 
-| | Milestone |
-|---|---|
-| **M1** | Review policy, identity, contracts, quota config, threat model and ADRs |
-| **M2** | Build Bicep/APIM policy skeleton, local mock model, Compose/devcontainer, and CI/security gates |
-| **M3** | First slice: Responses/Embeddings, Entra auth contract, application/model authorization, standardized errors, usage telemetry; test all policies against mock backend |
-| **M4** | Add token quotas, transient-only failover, Bicep deployment and operational runbooks. Consider semantic caching only after explicit isolation review |
+| | Milestone | State |
+|---|---|---|
+| **M1** | Policy, identity, contracts, quotas, threat model and ADRs | Written. The ADRs are still marked Proposed |
+| **M2** | API Management and Bicep skeleton, local mock model and CI gates | The mock and CI are built. API Management and Bicep are planned |
+| **M3** | First slice: both APIs, authorisation, standard errors and telemetry, tested against a mock | Built in the local harness, with fake tokens in place of Entra ID |
+| **M4** | Token quotas, fallback, Bicep deployment and operational runbooks | Quotas and fallback are built in the harness. The rest is planned |
 
 The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-The local harness needs [uv](https://docs.astral.sh/uv/) and Python 3.12. It is offline and uses a mock provider only.
+You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and the pinned dependencies for you. After that, the harness runs offline: no model, Azure account or real credentials.
 
-```
-uv sync
-make lint typecheck test test-integration
-python3 scripts/check.py
+Start the local server:
+
+```sh
+uv sync --all-extras
 uv run uvicorn --factory fdai_gateway.app:demo_app --port 8081
 ```
 
-The harness runs the policy sequence in order: identity, application and model authorisation, size and quotas, content safety, an approved backend, transient-only fallback and telemetry. Its tests do not prove Entra token validation, APIM policy behaviour, managed identity or any Azure deployment. See [local development](docs/runbooks/local-development.md) for what is and is not covered.
+In a second terminal, send a request. The token is a fake one from the [sample policy](tests/fixtures/sample-policy.json):
+
+```sh
+export FDAI_DEMO_TOKEN=fake-token-tiny
+curl -s localhost:8081/v1/responses \
+  -H "Authorization: Bearer $FDAI_DEMO_TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"model": "chat-small", "input": "hello"}'
+```
+
+This application has a small quota. The first three requests are answered, and the fourth gets a `quota_exceeded` error with status 429. Restart the server to reset the quota.
+
+The [local development runbook](docs/runbooks/local-development.md) covers the policy file, the backend timeout and what the tests don't prove.
 
 ## Repository map
 
 | Read | Why |
 |---|---|
+| [`src/fdai_gateway/`](src/fdai_gateway/) and [`tests/`](tests/) | The harness and its tests |
+| [Sample policy](tests/fixtures/sample-policy.json) | The applications, models, quotas and limits the harness uses |
 | [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
 | [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
-| Contracts | [`openapi.yaml`](contracts/openapi.yaml) |
+| Contracts | [`openapi.yaml`](contracts/openapi.yaml). A test checks that it documents every status the harness returns |
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
-| Harness code | [`src/fdai_gateway/`](src/fdai_gateway/) and [`tests/`](tests/) |
-| Runbooks | [local development](docs/runbooks/local-development.md) |
+| [Local development](docs/runbooks/local-development.md) | How to run the slice, and its limits |
 | [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
 
 ## Under the hood
 
-Six design decisions are written down as proposed ADRs. The first five are the original proposal:
+Six design decisions are written down as proposed ADRs. The first five describe the Azure design, which isn't built yet. The sixth describes the local harness:
 
 | Decision | What was chosen |
 |---|---|
@@ -111,19 +140,29 @@ Six design decisions are written down as proposed ADRs. The first five are the o
 | [API and policy contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 for Responses/Embeddings/Models/health |
 | [Local policy harness](docs/adr/0006-local-policy-harness.md) | Portable Python harness with a mock provider, offline under pytest |
 
-The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+## Checks
+
+```sh
+python3 scripts/check.py
+```
+
+This checks local Markdown links, lint, types and tests. CI repeats the lint, type and test steps on every pull request, and adds a dependency audit and a secret scan. CodeQL and container scanning are started by hand.
 
 ## Contributing
 
-Changes start with an issue. Open a pull request that closes it, and run `make lint typecheck test` before you push. Read [AGENTS.md](AGENTS.md) for the agent instructions and [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution rules. To report a suspected vulnerability, follow [SECURITY.md](SECURITY.md).
+This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start.
+
+## Security
+
+Report a suspected vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Licence
 
-No licence is granted. All rights reserved.
+Released under the [MIT License](LICENSE).
 
 ## Part of the Forward-Deployed AI Lab
 
-Nine small, honest projects that show how AI gets deployed inside an enterprise.
+Nine small, honest projects that show how AI gets deployed inside an enterprise: governed, measured and safe to run.
 
 | | Project | What it shows |
 |---|---|---|
