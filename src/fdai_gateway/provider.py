@@ -58,7 +58,8 @@ def call_with_timeout(
 class MockProvider:
     """Replays a per-backend script: "ok", a transient kind, or "bad_request".
 
-    Never used for real traffic. An exhausted script means "ok". `calls` records (backend, model) only, never content.
+    Never used for real traffic. An exhausted script means "ok". `calls` records
+    (backend, model) only, never content.
     """
 
     script: dict[str, list[str]] = field(default_factory=dict)
