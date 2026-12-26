@@ -34,9 +34,15 @@
 
 ## Why this exists
 
+On my first integration project I built a shared message router and a single place to handle errors. Solve it once, properly, and nobody else has to solve it slightly differently.
+
+AI has the same problem now. Every team can call a model directly, with its own keys and its own idea of safe. This puts the rules in one place.
+
 When every team calls models directly, keys end up in config files and nobody can say who spent what. Safety controls then depend on each app remembering to add them.
 
 This project puts one policy sequence in front of every call. It checks identity first, then what the application may use, then size, quota and content safety. Only then does the call reach an approved backend. In the Azure design, the gateway uses a managed identity and clients never hold a backend key.
+
+**What it shows:** platform thinking, identity, quotas and policy.
 
 ## How it works
 
